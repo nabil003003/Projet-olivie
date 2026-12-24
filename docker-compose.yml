@@ -1,0 +1,268 @@
+name: olv2-platform
+
+services:
+  # ===========================
+  # INFRASTRUCTURE TECHNIQUE
+  # ===========================
+  postgres:
+    image: postgres:16-alpine
+    container_name: olv2-postgres
+    environment:
+      POSTGRES_USER: olv2
+      POSTGRES_PASSWORD: olv2_password
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./infra/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+      - olv2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olv2 -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: olv2-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: olv2
+      RABBITMQ_DEFAULT_PASS: olv2_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: olv2-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: olv2admin
+      MINIO_ROOT_PASSWORD: olv2password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - olv2_minio:/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: olv2-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: olv2
+      KC_DB_PASSWORD: olv2_password
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./infra/keycloak/olv2-realm.json:/opt/keycloak/data/import/olv2-realm.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ===========================
+  # DÉCOUVERTE & API GATEWAY
+  # ===========================
+  eureka-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_NAME: eureka-server
+    container_name: olv2-eureka-server
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_NAME: api-gateway
+    container_name: olv2-api-gateway
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/olv2
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/olv2/protocol/openid-connect/certs
+    ports:
+      - "8080:8080"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
+  # ===========================
+  # WORKER IA (PYTHON / ViT-TINY)
+  # ===========================
+  disease-inference-worker:
+    build:
+      context: ./disease-inference-worker
+      dockerfile: Dockerfile
+    container_name: olv2-disease-inference-worker
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ===========================
+  # MICROSERVICES MÉTIER
+  # ===========================
+  plant-image-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_NAME: plant-image-service
+    container_name: olv2-plant-image-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: olv2
+      DB_PASSWORD: olv2_password
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: olv2admin
+      MINIO_SECRET_KEY: olv2password
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/olv2
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/olv2/protocol/openid-connect/certs
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      eureka-server:
+        condition: service_healthy
+
+  disease-diagnosis-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_NAME: disease-diagnosis-service
+    container_name: olv2-disease-diagnosis-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: olv2
+      DB_PASSWORD: olv2_password
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: olv2
+      RABBITMQ_PASSWORD: olv2_password
+      PLANT_IMAGE_SERVICE_URL: http://plant-image-service:8081
+      INFERENCE_WORKER_URL: http://disease-inference-worker:8000
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/olv2
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/olv2/protocol/openid-connect/certs
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      plant-image-service:
+        condition: service_started
+      disease-inference-worker:
+        condition: service_healthy
+
+  agronomist-review-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_NAME: agronomist-review-service
+    container_name: olv2-agronomist-review-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: olv2
+      DB_PASSWORD: olv2_password
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: olv2
+      RABBITMQ_PASSWORD: olv2_password
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/olv2
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/olv2/protocol/openid-connect/certs
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+
+  plant-health-alert-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE_NAME: plant-health-alert-service
+    container_name: olv2-plant-health-alert-service
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: olv2
+      DB_PASSWORD: olv2_password
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: olv2
+      RABBITMQ_PASSWORD: olv2_password
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/olv2
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8180/realms/olv2/protocol/openid-connect/certs
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+
+  # ===========================
+  # FRONTEND REACT (NGINX)
+  # ===========================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_GATEWAY_URL: http://localhost:8080
+        VITE_KEYCLOAK_TOKEN_URL: http://localhost:8180/realms/olv2/protocol/openid-connect/token
+    container_name: olv2-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  olv2_pgdata:
+  olv2_minio:

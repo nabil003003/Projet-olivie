@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1.7
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+ARG SERVICE_NAME
+
+COPY pom.xml .
+COPY eureka-server eureka-server
+COPY api-gateway api-gateway
+COPY plant-image-service plant-image-service
+COPY disease-diagnosis-service disease-diagnosis-service
+COPY agronomist-review-service agronomist-review-service
+COPY plant-health-alert-service plant-health-alert-service
+
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -DskipTests -pl "${SERVICE_NAME}" -am package \
+    && JAR=$(ls "${SERVICE_NAME}"/target/*.jar | grep -v 'original' | head -n 1) \
+    && cp "$JAR" /app/app.jar
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN apk add --no-cache curl
+COPY --from=build /app/app.jar /app/app.jar
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

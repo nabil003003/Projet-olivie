@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/target
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+.env
+.idea
+.vscode
+*.log

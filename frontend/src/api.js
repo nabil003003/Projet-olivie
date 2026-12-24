@@ -61,6 +61,21 @@ export function createDiagnosis(token, imageId) {
   });
 }
 
+export function listPlantImages(token) {
+  return apiFetch('/api/plant-images', token);
+}
+
+export async function fetchImageBlobUrl(token, imageId) {
+  const res = await fetch(`${GATEWAY_URL}/api/plant-images/${imageId}/content`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(`Image indisponible (HTTP ${res.status})`);
+  }
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}
+
 export function listDiagnoses(token) {
   return apiFetch('/api/disease-diagnoses', token);
 }
