@@ -60,35 +60,6 @@ Séparation stricte **Database per Service** (PostgreSQL 16), découverte dynami
 
 ![Architecture Microservices OLV-2](./docs/olv2-architecture.svg)
 
-Le diagramme source modifiable (style *eShopOnContainers*) est disponible dans [`docs/olv2-architecture.drawio`](./docs/olv2-architecture.drawio).
-
-```mermaid
-flowchart LR
-    UI["Frontend React / Nginx (:5173)\n3 dashboards par rôle"] --> GW["API Gateway (:8080)\nSpring Cloud Gateway • JWT"]
-    UI -.-> KC["Keycloak (:8180)\nOAuth2 / Realm olv2"]
-    GW -.-> EU["Eureka (:8761)\nAnnuaire"]
-
-    GW --> IMG["plant-image-service (:8081)"]
-    GW --> DIAG["disease-diagnosis-service (:8082)"]
-    GW --> REV["agronomist-review-service (:8083)"]
-    GW --> ALT["plant-health-alert-service (:8084)"]
-
-    IMG --> MINIO["MinIO (:9000)"]
-    IMG --> DB1[("olv2_images")]
-
-    DIAG --> IMG
-    DIAG --> AI["disease-inference-worker (:8000)\nFastAPI • ViT-Tiny"]
-    DIAG --> DB2[("olv2_diagnoses")]
-
-    DIAG -- "diagnostic.disponible.v1" --> MQ["RabbitMQ (:5672)\nolv2.events + DLQ"]
-    MQ --> REV
-    REV --> DB3[("olv2_reviews")]
-
-    REV -- "diagnostic.confirme.v1" --> MQ
-    MQ --> ALT
-    ALT --> DB4[("olv2_alerts")]
-```
-
 ### Conteneurs Docker (`docker-compose.yml` — stack `olv2-platform`)
 
 | Conteneur | Port(s) | Stockage / Base | Responsabilité |
