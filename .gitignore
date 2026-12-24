@@ -1,0 +1,37 @@
+# Maven / Spring Boot
+target/
+*.class
+*.jar
+!**/wrapper/maven-wrapper.jar
+*.log
+
+# Node / Vite / React
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE / Editors
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS files
+.DS_Store
+Thumbs.db

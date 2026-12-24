@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: olv2-postgres
+    environment:
+      POSTGRES_USER: olv2
+      POSTGRES_PASSWORD: olv2_password
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+      - olv2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olv2 -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: olv2-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: olv2
+      RABBITMQ_DEFAULT_PASS: olv2_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: olv2-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: olv2admin
+      MINIO_ROOT_PASSWORD: olv2password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - olv2_minio:/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: olv2-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: olv2
+      KC_DB_PASSWORD: olv2_password
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak/olv2-realm.json:/opt/keycloak/data/import/olv2-realm.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  olv2_pgdata:
+  olv2_minio:

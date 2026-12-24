@@ -1,0 +1,55 @@
+{
+  "realm": "olv2",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 3600,
+  "roles": {
+    "realm": [
+      { "name": "AGRICULTEUR", "description": "Exploitant agricole - soumission d'images et consultation" },
+      { "name": "AGRONOME", "description": "Expert agronome - validation et correction des diagnostics" },
+      { "name": "ADMIN", "description": "Administrateur de la plateforme OLV-2" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "olv2-frontend",
+      "name": "OLV-2 Web Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:5173/*", "http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:5173", "http://localhost:8080", "+"]
+    }
+  ],
+  "users": [
+    {
+      "username": "agriculteur",
+      "enabled": true,
+      "firstName": "Karim",
+      "lastName": "El Falah",
+      "email": "agriculteur@olv2.ma",
+      "credentials": [{ "type": "password", "value": "agriculteur", "temporary": false }],
+      "realmRoles": ["AGRICULTEUR"]
+    },
+    {
+      "username": "agronome",
+      "enabled": true,
+      "firstName": "Dr. Salma",
+      "lastName": "Bennani",
+      "email": "agronome@olv2.ma",
+      "credentials": [{ "type": "password", "value": "agronome", "temporary": false }],
+      "realmRoles": ["AGRONOME"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "firstName": "Admin",
+      "lastName": "OLV2",
+      "email": "admin@olv2.ma",
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["ADMIN", "AGRONOME", "AGRICULTEUR"]
+    }
+  ]
+}

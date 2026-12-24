@@ -1,0 +1,145 @@
+:root {
+  --olive-dark: #283618;
+  --olive: #606c38;
+  --cream: #f8f9f4;
+  --border: #dde2d5;
+  --text: #1f241c;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+}
+
+.topbar {
+  background: var(--olive-dark);
+  color: #fff;
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.user-pill { display: flex; gap: 12px; align-items: center; font-size: 0.9rem; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.tabs button.active {
+  background: var(--olive);
+  color: #fff;
+  border-color: var(--olive);
+}
+
+.container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+.login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.login-card { width: 100%; max-width: 420px; }
+.subtitle { color: #555; margin-top: 0; font-size: 0.92rem; }
+.demo-accounts {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+.demo-accounts button {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  cursor: pointer;
+}
+
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+input, select {
+  padding: 9px 11px;
+  border: 1px solid #c9d1be;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background: var(--olive);
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary {
+  background: #eef1e8;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-danger {
+  background: #c1121f;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preview-img { max-height: 220px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); }
+.result-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fbfcf9; }
+.item-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fbfcf9; }
+.item-top, .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.badge-green { background: #d8f3dc; color: #1b4332; }
+.badge-amber { background: #fff3cd; color: #7f4f24; }
+.badge-red { background: #ffd6d6; color: #9b1c1c; }
+
+.prob-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.prob-row { display: grid; grid-template-columns: 185px 1fr 56px; gap: 10px; align-items: center; font-size: 0.88rem; }
+.bar-bg { height: 10px; background: #e5eadf; border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--olive); }
+
+.alert-error { background: #ffe5e5; color: #9b1c1c; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+.info-note { background: #eef6ff; color: #1d4ed8; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; }
+.muted { color: #666; }
+.small { font-size: 0.84rem; }
+.text-danger { color: #9b1c1c; font-weight: 600; }
+
+@media (max-width: 820px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
