@@ -810,7 +810,7 @@ export default function App() {
 
   useEffect(() => {
     if (auth?.token) {
-      refreshAll(auth.token, primaryRole);
+      void refreshAll(auth.token, primaryRole);
     }
   }, [auth, primaryRole]);
 

@@ -56,7 +56,7 @@ class OliveViTClassifier:
         )
 
         if WEIGHTS_PATH.exists():
-            checkpoint = torch.load(WEIGHTS_PATH, map_location=self.device)
+            checkpoint = torch.load(WEIGHTS_PATH, map_location=self.device, weights_only=True)
             if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
                 self.model.load_state_dict(checkpoint["model_state_dict"])
                 self.temperature = float(checkpoint.get("temperature", DEFAULT_TEMPERATURE))

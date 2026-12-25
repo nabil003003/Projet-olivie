@@ -6,8 +6,8 @@ spring:
     name: plant-image-service
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 12MB
+      max-file-size: 8MB
+      max-request-size: 8MB
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/olv2_images
     username: ${DB_USER:olv2}

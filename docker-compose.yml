@@ -259,7 +259,7 @@ services:
         VITE_KEYCLOAK_TOKEN_URL: http://localhost:8180/realms/olv2/protocol/openid-connect/token
     container_name: olv2-frontend
     ports:
-      - "5173:80"
+      - "5173:8080"
     depends_on:
       - api-gateway
 
