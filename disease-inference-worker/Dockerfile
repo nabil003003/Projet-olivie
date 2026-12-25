@@ -4,16 +4,12 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN pip install --no-cache-dir --only-binary :all: \
-        torch==2.16.0+cpu torchvision==0.29.2+cpu \
-        --index-url https://download.pytorch.org/whl/cpu
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir --only-binary :all: -r requirements.txt \
+COPY requirements.lock .
+RUN pip install --no-cache-dir --only-binary :all: --require-hashes -r requirements.lock \
     && useradd --create-home --shell /bin/sh app
 
-COPY --chown=app:app app.py .
-COPY --chown=app:app weights ./weights
+COPY --chown=root:root app.py .
+COPY --chown=root:root weights ./weights
 
 USER app
 EXPOSE 8000
