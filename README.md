@@ -183,9 +183,7 @@ docker compose down
 
 ### Demo Video
 
-[![Watch the OLV-2 demo video](./docs/demo/olv2-demo-cover.png)](./docs/demo/olv2-demo.mp4)
-
-*Click the image to watch the video (2 min 49 s).*
+https://github.com/user-attachments/assets/5ae6db0f-1eb8-4699-8615-6f4892e889e0
 
 
 ## Contributing
