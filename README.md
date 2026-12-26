@@ -204,7 +204,9 @@ For any questions, feedback, or support, feel free to reach out:
 - Fatima Zohra Ait Boutargante
 
 ### Email:
+- [youssef.ouizza00@gmail.com](mailto:youssef.ouizza00@gmail.com)
 - [nabilboudarine@gmail.com](mailto:nabilboudarine@gmail.com)
+- [aitboutargantef@gmail.com](mailto:aitboutargantef@gmail.com)
 
 
 ## License
