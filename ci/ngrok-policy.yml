@@ -1,0 +1,8 @@
+# Seule l'adresse du webhook GitHub est accessible depuis Internet
+on_http_request:
+  - expressions:
+      - "req.url.path != '/github-webhook/'"
+    actions:
+      - type: deny
+        config:
+          status_code: 404
