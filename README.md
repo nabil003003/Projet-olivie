@@ -99,9 +99,6 @@ This documentation provides:
 ####  Disease Inference Worker – ViT-Tiny Model (FastAPI)
 <img width="1440" alt="Swagger UI of disease-inference-worker" src="./docs/swagger/swagger-disease-inference-worker.png" />
 
-####  Models & Schemas – Data Structures of the Diagnosis Service
-<img width="1440" alt="Schemas of disease-diagnosis-service" src="./docs/swagger/swagger-schemas.png" />
-
 ---
 ## Getting Started
 
